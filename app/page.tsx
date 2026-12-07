@@ -1387,7 +1387,7 @@ function Dashboard({ session }: { session: Session }) {
     else await load();
   }
 
-  const uname = username || (session.user.email ?? "").split("@")[0];
+  const uname = username || "Pengguna";
   const displayRp = (amount: number) => showBalances ? rp(amount) : "••••••";
   const balanceVisibilityButton = (
     <button
@@ -2568,7 +2568,7 @@ function Dashboard({ session }: { session: Session }) {
           {nav === "ubah-password" && <div className="col">
             <section className="card" id="ubah-password">
               <h2>Ubah kata sandi</h2>
-              <p className="note">Akun: {session.user.email ?? uname}</p>
+              <p className="note">Akun: {username || uname}</p>
               <form onSubmit={changePassword}>
                 <div className="field">
                   <PasswordField id="current-password" label="Kata sandi saat ini" autoComplete="current-password" required value={currentPassword} onChange={setCurrentPassword} />

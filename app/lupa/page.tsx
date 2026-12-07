@@ -27,8 +27,8 @@ export default function Lupa() {
     return (
       <main className="wrap">
         <div className="card login">
-          <h1>Cek Gmail kamu</h1>
-          <p>Kalau akunnya ditemukan, tautan untuk membuat kata sandi baru sudah dikirim ke emailnya. Cek juga folder Spam, dan klik tautannya dalam waktu satu jam.</p>
+          <h1>Cek email kamu</h1>
+          <p>Jika akun memiliki email, tautan untuk membuat kata sandi baru akan dikirim ke email tersebut. Akun yang dibuat hanya dengan username tidak memiliki email pemulihan; jika masih bisa masuk, ubah kata sandi dari menu akun.</p>
           <a className="btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }} href="/">Kembali ke halaman masuk</a>
         </div>
       </main>
@@ -38,9 +38,9 @@ export default function Lupa() {
     <main className="wrap">
       <form className="card login" onSubmit={submit}>
         <h1>Lupa kata sandi</h1>
-        <p>Masukkan username atau email akunmu.</p>
+        <p>Masukkan username akun atau email pemulihan.</p>
         <div className="field">
-          <label htmlFor="id">Username atau email</label>
+          <label htmlFor="id">Username atau email pemulihan</label>
           <input id="id" required autoComplete="username" value={id} onChange={(e) => setId(e.target.value)} />
         </div>
         {msg && <p className="err" role="alert">{msg}</p>}

@@ -17,6 +17,7 @@ export async function POST(req: Request) {
     if (!data) return NextResponse.json({ ok: true });
     email = data.email;
   }
+  if (email.endsWith("@akun.example.com")) return NextResponse.json({ ok: true });
 
   const client = createClient(url, anon, { auth: { persistSession: false } });
   const redirectTo = req.headers.get("origin") ?? new URL(req.url).origin;

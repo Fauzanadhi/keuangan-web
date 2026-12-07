@@ -51,8 +51,8 @@ Push ke GitHub, import ke Vercel, isi dua environment variable yang sama dengan 
 
 ## Akun dan login username
 - Jalankan `migrasi_akun_username.sql` sekali di Supabase SQL Editor.
-- Tambahkan `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Settings > API Keys > Legacy > service_role) ke `.env.local` dan ke Vercel. Kunci ini rahasia dan hanya dipakai server (`app/api/login`), jangan diberi awalan `NEXT_PUBLIC_`.
-- Halaman pendaftaran ada di `/daftar`. Login menerima username, atau email.
+- Tambahkan `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Settings > API Keys > Legacy > service_role) ke `.env.local` dan ke Vercel. Kunci ini rahasia dan hanya dipakai server (`app/api/login` dan `app/api/daftar`), jangan diberi awalan `NEXT_PUBLIC_`.
+- Di Supabase, matikan konfirmasi email di **Authentication > Sign In / Providers > Email > Confirm email**. Pendaftaran ada di `/daftar` dan hanya meminta username serta kata sandi. Aplikasi membuat email internal secara otomatis untuk kebutuhan autentikasi Supabase; email itu bukan alamat pemulihan. Login menerima username, atau email untuk akun lama.
 
 ## Lupa kata sandi
-Di halaman masuk klik "Lupa kata sandi?" (`/lupa`), isi username atau email, lalu buka tautan di email untuk membuat kata sandi baru. Tidak perlu migrasi SQL tambahan.
+Di halaman masuk klik "Lupa kata sandi?" (`/lupa`). Akun lama yang memiliki email dapat menerima tautan reset. Akun username-only tidak memiliki email pemulihan; jika masih bisa masuk, ubah kata sandi melalui menu akun.
