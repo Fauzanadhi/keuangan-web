@@ -374,6 +374,10 @@ function Dashboard({ session }: { session: Session }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
+  const [recoveryCurrentPassword, setRecoveryCurrentPassword] = useState("");
+  const [recoveryCodeMessage, setRecoveryCodeMessage] = useState("");
+  const [generatedRecoveryCode, setGeneratedRecoveryCode] = useState("");
+  const [creatingRecoveryCode, setCreatingRecoveryCode] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [bannerIdx, setBannerIdx] = useState(0);
   const [sapa, setSapa] = useState("pagi");
@@ -1260,6 +1264,39 @@ function Dashboard({ session }: { session: Session }) {
       setNewPassword("");
       setConfirmPassword("");
       setPasswordMessage("Kata sandi berhasil diubah.");
+    }
+  }
+
+  async function createRecoveryCode(e: React.FormEvent) {
+    e.preventDefault();
+    setCreatingRecoveryCode(true);
+    setRecoveryCodeMessage("");
+    setGeneratedRecoveryCode("");
+    try {
+      const response = await fetch("/api/kode-pemulihan", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ password: recoveryCurrentPassword }),
+      });
+      const result: { error?: string; recovery_code?: string } = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setRecoveryCodeMessage(result.error ?? "Kode pemulihan gagal dibuat.");
+        return;
+      }
+      if (!result.recovery_code) {
+        setRecoveryCodeMessage("Server tidak mengembalikan kode pemulihan.");
+        return;
+      }
+      setGeneratedRecoveryCode(result.recovery_code);
+      setRecoveryCurrentPassword("");
+      setRecoveryCodeMessage("Simpan kode ini sekarang. Kode lama, jika ada, sudah tidak berlaku.");
+    } catch {
+      setRecoveryCodeMessage("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setCreatingRecoveryCode(false);
     }
   }
 
@@ -2581,6 +2618,17 @@ function Dashboard({ session }: { session: Session }) {
                 </div>
                 {passwordMessage && <p className={passwordMessage === "Kata sandi berhasil diubah." ? "note" : "err"} role={passwordMessage === "Kata sandi berhasil diubah." ? "status" : "alert"}>{passwordMessage}</p>}
                 <button className="btn" disabled={changingPassword}>{changingPassword ? "Menyimpan..." : "Ubah kata sandi"}</button>
+              </form>
+              <hr />
+              <h2>Kode pemulihan</h2>
+              <p className="note">Buat atau ganti kode pemulihan. Kode lama akan langsung tidak berlaku.</p>
+              <form onSubmit={createRecoveryCode}>
+                <div className="field">
+                  <PasswordField id="recovery-current-password" label="Kata sandi saat ini" autoComplete="current-password" required value={recoveryCurrentPassword} onChange={setRecoveryCurrentPassword} />
+                </div>
+                {recoveryCodeMessage && <p className={generatedRecoveryCode ? "note" : "err"} role={generatedRecoveryCode ? "status" : "alert"}>{recoveryCodeMessage}</p>}
+                {generatedRecoveryCode && <code style={{ display: "block", overflowWrap: "anywhere", padding: 12, marginBottom: 16, background: "var(--bg)" }}>{generatedRecoveryCode}</code>}
+                <button className="btn" disabled={creatingRecoveryCode}>{creatingRecoveryCode ? "Membuat..." : "Buat kode pemulihan"}</button>
               </form>
             </section>
           </div>}

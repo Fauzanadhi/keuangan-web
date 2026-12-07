@@ -7,6 +7,7 @@ export default function Daftar() {
   const [f, setF] = useState({ username: "", password: "", confirm: "" });
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
@@ -23,13 +24,13 @@ export default function Daftar() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password: f.password }),
       });
-      const result: { error?: string; access_token?: string; refresh_token?: string } = await response.json().catch(() => ({}));
+      const result: { error?: string; access_token?: string; refresh_token?: string; recovery_code?: string } = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMsg(result.error ?? "Pendaftaran gagal.");
         return;
       }
-      if (!result.access_token || !result.refresh_token) {
-        setMsg("Server tidak mengembalikan sesi masuk yang valid.");
+      if (!result.access_token || !result.refresh_token || !result.recovery_code) {
+        setMsg("Server tidak mengembalikan sesi masuk atau kode pemulihan yang valid.");
         return;
       }
       const { error } = await supabase.auth.setSession({
@@ -40,12 +41,25 @@ export default function Daftar() {
         setMsg(`Akun berhasil dibuat, tetapi gagal masuk: ${error.message}`);
         return;
       }
-      window.location.href = "/";
+      setRecoveryCode(result.recovery_code);
     } catch {
       setMsg("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
       setBusy(false);
     }
+  }
+
+  if (recoveryCode) {
+    return (
+      <main className="wrap">
+        <div className="card login">
+          <h1>Simpan kode pemulihan</h1>
+          <p>Kode ini hanya ditampilkan sekali. Simpan di tempat aman; siapa pun yang memilikinya dapat mengatur ulang kata sandi akunmu.</p>
+          <code style={{ display: "block", overflowWrap: "anywhere", padding: 12, marginBottom: 16, background: "var(--bg)" }}>{recoveryCode}</code>
+          <button className="btn" type="button" onClick={() => { window.location.href = "/"; }}>Saya sudah menyimpan kode</button>
+        </div>
+      </main>
+    );
   }
 
   return (

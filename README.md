@@ -27,7 +27,7 @@ Web rekap keuangan pribadi berdasarkan `Keuangan_pribadi.xlsx`.
    ```
 
 ## Deploy
-Push ke GitHub, import ke Vercel, isi dua environment variable yang sama dengan `.env.local`.
+Push ke GitHub, import ke Vercel, lalu isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` sesuai konfigurasi Supabase.
 
 ## Fitur tambahan (dompet, anggaran, PWA)
 - Jalankan `migrasi_fitur_baru.sql` sekali di Supabase SQL Editor (setelah `schema.sql`) untuk menambahkan dompet.
@@ -51,8 +51,9 @@ Push ke GitHub, import ke Vercel, isi dua environment variable yang sama dengan 
 
 ## Akun dan login username
 - Jalankan `migrasi_akun_username.sql` sekali di Supabase SQL Editor.
-- Tambahkan `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Settings > API Keys > Legacy > service_role) ke `.env.local` dan ke Vercel. Kunci ini rahasia dan hanya dipakai server (`app/api/login` dan `app/api/daftar`), jangan diberi awalan `NEXT_PUBLIC_`.
+- Jalankan `migrasi_kode_pemulihan.sql` setelahnya untuk mengaktifkan pemulihan akun tanpa email.
+- Tambahkan `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Settings > API Keys > Legacy > service_role) ke `.env.local` dan ke Vercel. Kunci ini rahasia dan hanya dipakai server (`app/api/login`, `app/api/daftar`, `app/api/pulihkan`, dan `app/api/kode-pemulihan`), jangan diberi awalan `NEXT_PUBLIC_`.
 - Di Supabase, matikan konfirmasi email di **Authentication > Sign In / Providers > Email > Confirm email**. Pendaftaran ada di `/daftar` dan hanya meminta username serta kata sandi. Aplikasi membuat email internal secara otomatis untuk kebutuhan autentikasi Supabase; email itu bukan alamat pemulihan. Login menerima username, atau email untuk akun lama.
 
 ## Lupa kata sandi
-Di halaman masuk klik "Lupa kata sandi?" (`/lupa`). Akun lama yang memiliki email dapat menerima tautan reset. Akun username-only tidak memiliki email pemulihan; jika masih bisa masuk, ubah kata sandi melalui menu akun.
+Saat mendaftar, simpan kode pemulihan yang ditampilkan satu kali. Akun lama yang sudah ada dapat membuat kode dari menu **Ubah kata sandi > Kode pemulihan** dengan memasukkan kata sandi saat ini. Jika lupa kata sandi, klik "Lupa kata sandi?" (`/lupa`), lalu masukkan username, kode pemulihan, dan kata sandi baru. Setiap pemulihan menerbitkan kode baru dan membatalkan kode sebelumnya. Akun lama yang memiliki email tetap dapat meminta tautan reset lewat pilihan di halaman tersebut.

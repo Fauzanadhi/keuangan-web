@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -60,8 +60,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Konfirmasi email Supabase masih aktif. Matikan konfirmasi email untuk mendaftar tanpa email." }, { status: 400 });
   }
 
+  const recoveryCode = randomBytes(32).toString("base64url");
+  const { error: recoveryError } = await admin.from("password_recovery_codes").insert({
+    user_id: signedUp.user.id,
+    code_hash: createHash("sha256").update(recoveryCode).digest("hex"),
+  });
+  if (recoveryError) {
+    const { error: deleteError } = await admin.auth.admin.deleteUser(signedUp.user.id);
+    if (deleteError) {
+      return NextResponse.json({ error: "Pendaftaran gagal menyimpan kode pemulihan. Hubungi pengelola sebelum mencoba lagi." }, { status: 500 });
+    }
+    return NextResponse.json({ error: "Jalankan migrasi_kode_pemulihan.sql di Supabase, lalu coba daftar kembali." }, { status: 500 });
+  }
+
   return NextResponse.json({
     access_token: signedUp.session.access_token,
     refresh_token: signedUp.session.refresh_token,
+    recovery_code: recoveryCode,
   });
 }
